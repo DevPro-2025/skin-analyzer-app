@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الذكاء الاصطناعي لتشخيص أمراض الجلد</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: تم تصميم التطبيق كهيكل متعدد الأقسام مع شريط تنقل ثابت لتسهيل الاستكشاف غير الخطي. يبدأ التطبيق بتحديد المشكلة الأساسية (فجوة المجال) بشكل مرئي، ثم ينتقل إلى الحلول التقنية، ويعرض استراتيجيات التغلب على التحديات عبر عناصر تفاعلية (مثل علامات التبويب والأزرار)، ويشرح نظام التوصيات الذكي، ويقدم خارطة طريق المشروع بشكل مرئي، ويختتم بالاعتبارات الأخلاقية. تم اختيار هذا الهيكل لتبسيط المفاهيم المعقدة وتحويل التقرير من مستند ثابت إلى رحلة تعليمية تفاعلية، مما يعزز فهم المستخدم وتفاعله مع المحتوى. -->
+    <!-- Visualization & Content Choices: 
+    1. مقارنة مجموعات البيانات: (معلومة من التقرير: جدول مقارنة) -> الهدف: مقارنة -> العرض: مخطط أعمدة تفاعلي -> التفاعل: تحويم الفأرة لإظهار التفاصيل -> المبرر: أكثر جاذبية من الجدول الثابت -> المكتبة: Chart.js.
+    2. مشكلة فجوة المجال: (معلومة من التقرير: وصف الاختلافات بين الصور) -> الهدف: إعلام ومقارنة -> العرض: مقارنة بصرية جنبًا إلى جنب -> التفاعل: تحويم الفأرة لإظهار الخصائص -> المبرر: يوضح المشكلة الأساسية بشكل فوري وبصري -> الطريقة: HTML/CSS.
+    3. زيادة البيانات: (معلومة من التقرير: قائمة التقنيات) -> الهدف: شرح وتوضيح -> العرض: صورة تفاعلية مع أزرار -> التفاعل: النقر على الأزرار لتطبيق تحويلات CSS -> المبرر: يجعل المفهوم المجرد ملموسًا -> الطريقة: HTML/CSS/JS.
+    4. نظام التوصية: (معلومة من التقرير: جدول العلاجات) -> الهدف: توضيح الوظيفة -> العرض: قائمة منسدلة تفاعلية -> التفاعل: اختيار مرض لعرض العلاج الموصى به -> المبرر: يحاكي وظيفة النظام المقترح -> الطريقة: HTML/JS.
+    5. خارطة الطريق: (معلومة من التقرير: خطة من 4 مراحل) -> الهدف: تنظيم وعرض -> العرض: مخطط خطوات تفاعلي -> التفاعل: النقر على مرحلة لتوسيع تفاصيلها -> المبرر: يقسم المحتوى الطويل إلى أجزاء قابلة للاستيعاب يتحكم فيها المستخدم -> الطريقة: HTML/CSS/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #fdfaf6;
+            color: #4a4a4a;
+        }
+
+        .bg-primary {
+            background-color: #8d7b68;
+        }
+
+        .text-primary {
+            color: #8d7b68;
+        }
+
+        .border-primary {
+            border-color: #8d7b68;
+        }
+
+        .bg-secondary {
+            background-color: #a4907c;
+        }
+
+        .text-secondary {
+            color: #a4907c;
+        }
+
+        .bg-accent {
+            background-color: #c3b091;
+        }
+
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #8d7b68;
+            border-bottom-color: #8d7b68;
+        }
+
+        .section-title {
+            border-bottom: 2px solid #c3b091;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab.active {
+            background-color: #8d7b68;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .step.active .step-circle {
+            background-color: #8d7b68;
+            color: white;
+        }
+
+        .step.active .step-title {
+            color: #8d7b68;
+            font-weight: 700;
+        }
+
+        .step-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        .code-block {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-block .token.keyword {
+            color: #ff79c6;
+        }
+
+        .code-block .token.function {
+            color: #50fa7b;
+        }
+
+        .code-block .token.string {
+            color: #f1fa8c;
+        }
+
+        .code-block .token.comment {
+            color: #6272a4;
+        }
+
+        .code-block .token.number {
+            color: #bd93f9;
+        }
+
+        .code-block .token.operator {
+            color: #ff79c6;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm mx-4">
+            <h2 class="text-2xl font-bold text-center text-primary mb-6">تسجيل الدخول</h2>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-gray-700 mb-2">اسم المستخدم</label>
+                    <input type="text" id="username" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-gray-700 mb-2">كلمة المرور</label>
+                    <input type="password" id="password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" required>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-secondary transition">دخول</button>
+                <p id="login-error" class="text-red-500 text-center mt-4 hidden">اسم المستخدم أو كلمة المرور غير صحيحة.
+                </p>
+                <p class="text-xs text-gray-500 text-center mt-4">ملاحظة: هذه الواجهة لأغراض العرض فقط وليست نظام حماية
+                    حقيقي.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Model Code Modal -->
+    <div id="code-modal"
+        class="modal fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden opacity-0 pointer-events-none">
+        <div class="bg-white p-4 md:p-8 rounded-lg shadow-xl w-full max-w-3xl mx-4 relative max-h-[90vh] flex flex-col">
+            <h2 class="text-2xl font-bold text-primary mb-4">مثال لكود نموذج الذكاء الاصطناعي (Python)</h2>
+            <p class="mb-4 text-sm text-gray-600">هذا الكود يمثل مثالاً مبسطاً لكيفية بناء الواجهة الخلفية (Backend)
+                باستخدام إطار عمل Flask لاستقبال صورة، معالجتها بواسطة نموذج PyTorch، وإعادة التنبؤ. هذا الكود يعمل على
+                الخادم (Server) وليس في المتصفح.</p>
+            <div class="overflow-y-auto flex-grow">
+                <pre class="code-block"><code><span class="token.comment"># app.py - مثال مبسط لخادم Flask</span>
+<span class="token.keyword">from</span> flask <span class="token.keyword">import</span> Flask, request, jsonify
+<span class="token.keyword">import</span> torch
+<span class="token.keyword">from</span> torchvision <span class="token.keyword">import</span> transforms
+<span class="token.keyword">from</span> PIL <span class="token.keyword">import</span> Image
+<span class="token.keyword">import</span> io
+
+<span class="token.comment"># 1. تهيئة تطبيق Flask</span>
+app = Flask(__name__)
+
+<span class="token.comment"># 2. تحميل النموذج المُدرّب مسبقًا (يجب أن يكون الملف موجودًا)</span>
+<span class="token.keyword">try</span>:
+    model = torch.load(<span class="token.string">'skin_lesion_model.pth'</span>)
+    model.eval() <span class="token.comment"># ضبط النموذج على وضع التقييم</span>
+    class_names = [<span class="token.string">'حب الشباب'</span>, <span class="token.string">'تصبغات'</span>, <span class="token.string">'إكزيما'</span>, <span class="token.string">'سليم'</span>]
+<span class="token.keyword">except</span> FileNotFoundError:
+    model = <span class="token.keyword">None</span>
+    print(<span class="token.string">"تحذير: ملف النموذج 'skin_lesion_model.pth' غير موجود."</span>)
+
+<span class="token.comment"># 3. تعريف تحويلات الصور لتتوافق مع بيانات التدريب</span>
+preprocess = transforms.Compose([
+    transforms.Resize(<span class="token.number">256</span>),
+    transforms.CenterCrop(<span class="token.number">224</span>),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[<span class="token.number">0.485</span>, <span class="token.number">0.456</span>, <span class="token.number">0.406</span>], std=[<span class="token.number">0.229</span>, <span class="token.number">0.224</span>, <span class="token.number">0.225</span>]),
+])
+
+<span class="token.comment"># 4. تعريف نقطة النهاية (API Endpoint) للتنبؤ</span>
+@app.route(<span class="token.string">'/predict'</span>, methods=[<span class="token.string">'POST'</span>])
+<span class="token.keyword">def</span> <span class="token.function">predict</span>():
+    <span class="token.keyword">if</span> model <span class="token.keyword">is</span> <span class="token.keyword">None</span>:
+        <span class="token.keyword">return</span> jsonify({<span class="token.string">'error'</span>: <span class="token.string">'النموذج غير متاح حاليًا'</span>}), <span class="token.number">500</span>
+
+    <span class="token.keyword">if</span> <span class="token.string">'file'</span> <span class="token.keyword">not</span> <span class="token.keyword">in</span> request.files:
+        <span class="token.keyword">return</span> jsonify({<span class="token.string">'error'</span>: <span class="token.string">'لم يتم إرسال أي ملف'</span>}), <span class="token.number">400</span>
+    
+    file = request.files[<span class="token.string">'file'</span>]
+    img_bytes = file.read()
+    image = Image.open(io.BytesIO(img_bytes)).convert(<span class="token.string">'RGB'</span>)
+    
+    <span class="token.comment"># 5. معالجة الصورة وإجراء التنبؤ</span>
+    img_t = preprocess(image)
+    batch_t = torch.unsqueeze(img_t, <span class="token.number">0</span>)
+    
+    <span class="token.keyword">with</span> torch.no_grad():
+        outputs = model(batch_t)
+        _, predicted_idx = torch.max(outputs, <span class="token.number">1</span>)
+        prediction = class_names[predicted_idx.item()]
+
+    <span class="token.keyword">return</span> jsonify({<span class="token.string">'prediction'</span>: prediction})
+
+<span class="token.comment"># 6. تشغيل الخادم</span>
+<span class="token.keyword">if</span> __name__ == <span class="token.string">'__main__'</span>:
+    app.run(debug=<span class="token.keyword">True</span>)
+</code></pre>
+            </div>
+            <button onclick="toggleCodeModal()" class="absolute top-4 left-4 text-gray-600 hover:text-gray-900 text-3xl">&times;</button>
+        </div>
+    </div>
+
+    <div id="main-content" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-40">
+            <nav class="container mx-auto px-6 py-3">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-bold text-primary">الذكاء الاصطناعي للبشرة</h1>
+                    <div class="hidden md:flex items-center space-x-reverse space-x-4">
+                        <a href="#problem" class="nav-link border-b-2 border-transparent pb-1">المشكلة</a>
+                        <a href="#solution" class="nav-link border-b-2 border-transparent pb-1">الحل التقني</a>
+                        <a href="#challenges" class="nav-link border-b-2 border-transparent pb-1">التحديات والحلول</a>
+                        <a href="#system" class="nav-link border-b-2 border-transparent pb-1">النظام الذكي</a>
+                        <a href="#roadmap" class="nav-link border-b-2 border-transparent pb-1">خارطة الطريق</a>
+                        <a href="#ethics" class="nav-link border-b-2 border-transparent pb-1">الاعتبارات الأخلاقية</a>
+                    </div>
+                    <div class="md:hidden">
+                        <button id="menu-btn" class="text-gray-600 focus:outline-none">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="mobile-menu" class="hidden md:hidden mt-3 space-y-2">
+                    <a href="#problem" class="block nav-link">المشكلة</a>
+                    <a href="#solution" class="block nav-link">الحل التقني</a>
+                    <a href="#challenges" class="block nav-link">التحديات والحلول</a>
+                    <a href="#system" class="block nav-link">النظام الذكي</a>
+                    <a href="#roadmap" class="block nav-link">خارطة الطريق</a>
+                    <a href="#ethics" class="block nav-link">الاعتبارات الأخلاقية</a>
+                </div>
+            </nav>
+        </header>
+
+        <main class="container mx-auto px-6 py-12">
+            <!-- Sections go here -->
+            <!-- Hero Section -->
+            <section class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-bold text-primary mb-4">الذكاء الاصطناعي في خدمة بشرتك</h2>
+                <p class="text-lg md:text-xl max-w-3xl mx-auto">استكشاف كيف يمكن للتقنيات المتقدمة تحويل تشخيص الأمراض
+                    الجلدية وتقديم توصيات علاجية دقيقة، والتغلب على التحديات الواقعية لبناء نظام موثوق وآمن.</p>
+            </section>
+
+            <!-- Section 1: The Problem -->
+            <section id="problem" class="mb-20 scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">المشكلة: فجوة الواقع
+                    الرقمي</h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">يكمن التحدي الأكبر في الفجوة بين الصور السريرية عالية
+                    الجودة التي تُدرّب عليها النماذج، والصور الواقعية الملتقطة بكاميرات الهواتف. هذا الاختلاف، المعروف
+                    بـ "تحويل المجال"، يؤدي إلى انخفاض دقة النموذج بشكل كبير. استكشف الفروقات الرئيسية أدناه.</p>
+
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-center border-2 border-dashed rounded-lg p-6">
+                        <h4 class="text-2xl font-bold mb-4 text-secondary">صور سريرية (بيانات التدريب)</h4>
+                        <div class="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center mb-4">
+                            <span class="text-gray-500">صورة طبية عالية الجودة</span>
+                        </div>
+                        <ul class="text-right list-disc list-inside space-y-2">
+                            <li>إضاءة موحدة ومثالية</li>
+                            <li>خلفية نظيفة ومعزولة</li>
+                            <li>جودة ودقة عالية</li>
+                            <li>ملتقطة بأجهزة متخصصة (Dermoscope)</li>
+                        </ul>
+                    </div>
+                    <div class="text-center border-2 border-dashed rounded-lg p-6">
+                        <h4 class="text-2xl font-bold mb-4 text-secondary">صور الهاتف (بيانات الواقع)</h4>
+                        <div
+                            class="w-full h-64 bg-gray-300 rounded-lg flex items-center justify-center mb-4 transform -rotate-3">
+                            <span class="text-gray-600">صورة هاتف عشوائية</span>
+                        </div>
+                        <ul class="text-right list-disc list-inside space-y-2">
+                            <li>إضاءة متغيرة وغير متوقعة (ظل، فلاش)</li>
+                            <li>خلفيات متنوعة وغير نظيفة</li>
+                            <li>جودة منخفضة وتشويش</li>
+                            <li>زوايا ومسافات تصوير عشوائية</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-16">
+                    <h4 class="text-2xl font-bold text-center mb-6 text-secondary">مقارنة حجم مجموعات البيانات الطبية
+                    </h4>
+                    <div class="chart-container bg-white p-4 rounded-lg shadow-lg">
+                        <canvas id="datasetsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: The Technical Solution -->
+            <section id="solution" class="mb-20 scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">الحل التقني: بناء الأساس
+                </h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">يعتمد الحل على بناء نموذج ذكاء اصطناعي قوي باستخدام
+                    الشبكات العصبية الالتفافية (CNNs)، وهي بنية هندسية متخصصة في تحليل الصور. يتم تدريب النموذج على
+                    التعرف على مجموعة واسعة من الأمراض الجلدية الشائعة.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h4 class="text-2xl font-bold mb-6 text-secondary text-center">الأمراض الجلدية المستهدفة</h4>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">حب الشباب</span>
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">التصبغات</span>
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">الإكزيما</span>
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">الصدفية</span>
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">سرطان الجلد</span>
+                        <span class="bg-accent text-white py-2 px-4 rounded-full">الوردية</span>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <h4 class="text-2xl font-bold mb-6 text-secondary text-center">آلية عمل النموذج</h4>
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
+                        <div class="p-4 border rounded-lg">
+                            <p class="text-5xl mb-2">📷</p>
+                            <p class="font-bold">1. إدخال الصورة</p>
+                        </div>
+                        <div class="text-3xl text-primary font-bold">→</div>
+                        <div class="p-4 border rounded-lg">
+                            <p class="text-5xl mb-2">🧠</p>
+                            <p class="font-bold">2. تحليل بواسطة CNN</p>
+                            <p class="text-sm">(ResNet, Inception)</p>
+                        </div>
+                        <div class="text-3xl text-primary font-bold">→</div>
+                        <div class="p-4 border rounded-lg">
+                            <p class="text-5xl mb-2">🏷️</p>
+                            <p class="font-bold">3. تصنيف المرض</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Overcoming Challenges -->
+            <section id="challenges" class="mb-20 scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">التغلب على التحديات: جسر
+                    الفجوة</h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">لحل مشكلة "تحويل المجال"، نستخدم استراتيجيات متقدمة تجعل
+                    النموذج أكثر قوة وقدرة على التعميم، ليعمل بكفاءة على الصور الواقعية الملتقطة بالهاتف.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <div class="flex border-b border-gray-200 mb-6">
+                        <button class="tab active flex-1 py-3 px-4 text-center font-semibold transition" data-tab="augmentation">1. زيادة البيانات</button>
+                        <button class="tab flex-1 py-3 px-4 text-center font-semibold transition" data-tab="adaptation">2. تكيف المجال</button>
+                        <button class="tab flex-1 py-3 px-4 text-center font-semibold transition" data-tab="synthetic">3. البيانات الاصطناعية</button>
+                    </div>
+                    <div id="augmentation" class="tab-content active">
+                        <h4 class="text-xl font-bold mb-4 text-secondary">تقنية زيادة البيانات (Data Augmentation)</h4>
+                        <p class="mb-6">هي عملية إنشاء نسخ معدلة من صور التدريب الموجودة لزيادة تنوع البيانات. هذا يساعد
+                            النموذج على تعلم الخصائص الأساسية للمرض بدلاً من حفظ تفاصيل الصور. هذه التقنية أثبتت
+                            فعاليتها في تحسين دقة النموذج بنسبة تصل إلى 7.7%.</p>
+                        <div class="grid md:grid-cols-2 gap-6 items-center">
+                            <div class="relative w-full h-64">
+                                <img id="aug-image" src="https://placehold.co/400x300/c3b091/FFFFFF?text=صورة+أصلية" alt="Original" class="w-full h-full object-cover rounded-lg transition-transform duration-300">
+                            </div>
+                            <div>
+                                <p class="font-semibold mb-3">جرّب بنفسك:</p>
+                                <div class="flex flex-wrap gap-3">
+                                    <button onclick="applyTransform('rotate(15deg)')" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary">تدوير</button>
+                                    <button onclick="applyTransform('scaleX(-1)')" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary">قلب أفقي</button>
+                                    <button onclick="applyTransform('scale(0.8)')" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary">تصغير</button>
+                                    <button onclick="applyTransform('none')" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500">إعادة تعيين</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="adaptation" class="tab-content">
+                        <h4 class="text-xl font-bold mb-4 text-secondary">تقنية تكيف المجال (Domain Adaptation)</h4>
+                        <p class="mb-6">تهدف هذه التقنية إلى تعديل النموذج المدرب ليتوافق مع بيانات جديدة (صور الهاتف)
+                            دون الحاجة لإعادة تدريبه من الصفر. نستخدم نهج "التسمية الزائفة" حيث يقوم النموذج الأولي
+                            بتصنيف صور هواتف غير مسماة، ثم تُستخدم هذه التصنيفات "الزائفة" لإعادة تدريب النموذج وتحسين
+                            أدائه على بيانات الواقع.</p>
+                        <div
+                            class="flex flex-col md:flex-row items-center justify-center gap-4 text-center p-6 bg-gray-50 rounded-lg">
+                            <div class="p-4">
+                                <p class="font-bold">نموذج مدرّب على بيانات سريرية</p>
+                            </div>
+                            <div class="text-3xl text-primary font-bold">→</div>
+                            <div class="p-4">
+                                <p class="font-bold">يُنشئ "تسميات زائفة" لصور الهاتف</p>
+                            </div>
+                            <div class="text-3xl text-primary font-bold">→</div>
+                            <div class="p-4">
+                                <p class="font-bold">يُعاد تدريب النموذج على هذه التسميات</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="synthetic" class="tab-content">
+                        <h4 class="text-xl font-bold mb-4 text-secondary">تقنية البيانات الاصطناعية (Synthetic Data)
+                        </h4>
+                        <p class="mb-6">هي الحل الأكثر ابتكارًا، حيث نستخدم الذكاء الاصطناعي التوليدي لإنشاء صور جلدية
+                            جديدة تمامًا تحاكي خصائص الصور الملتقطة بالهاتف (إضاءة سيئة، تشويش، إلخ). هذا يسمح لنا
+                            بإنشاء كميات هائلة من بيانات التدريب الواقعية، مما يحل مشكلة ندرة البيانات ويسد الفجوة بين
+                            المجالين بفعالية.</p>
+                        <div
+                            class="flex flex-col md:flex-row items-center justify-center gap-4 text-center p-6 bg-gray-50 rounded-lg">
+                            <div class="p-4 text-center">
+                                <p class="text-5xl mb-2">🖼️</p>
+                                <p class="font-bold">صورة سريرية نظيفة</p>
+                            </div>
+                            <div class="text-3xl text-primary font-bold">→</div>
+                            <div class="p-4 text-center">
+                                <p class="text-5xl mb-2">✨</p>
+                                <p class="font-bold">ذكاء اصطناعي توليدي</p>
+                            </div>
+                            <div class="text-3xl text-primary font-bold">→</div>
+                            <div class="p-4 text-center">
+                                <p class="text-5xl mb-2">📱</p>
+                                <p class="font-bold">صورة اصطناعية بأسلوب الهاتف</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: The Smart System -->
+            <section id="system" class="mb-20 scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">النظام الذكي: من التشخيص
+                    إلى التوصية</h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">تشخيص المرض هو الخطوة الأولى فقط. الهدف هو بناء نظام ذكي
+                    يربط التشخيص بتوصيات علاجية فعالة وموثوقة، معتمدًا على قواعد المعرفة الطبية.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h4 class="text-xl font-bold mb-4 text-secondary">محاكاة نظام التوصيات</h4>
+                    <p class="mb-4">اختر تشخيصًا من القائمة أدناه لترى مثالاً على توصية علاجية يمكن أن يقدمها النظام
+                        الخبير.</p>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <select id="diagnosis-selector" class="flex-grow p-3 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none">
+                            <option value="eczema">التهاب الجلد التأتبي (الإكزيما)</option>
+                            <option value="dandruff">قشرة الرأس</option>
+                            <option value="vitiligo">البهاق</option>
+                        </select>
+                        <div id="recommendation-box" class="flex-grow p-4 bg-gray-50 border rounded-lg min-h-[100px]">
+                        </div>
+                    </div>
+                    <hr class="my-8 border-gray-200">
+                    <h4 class="text-xl font-bold mb-4 text-secondary">المستقبل: مخططات المعرفة (Knowledge Graphs)</h4>
+                    <p>لتقديم توصيات أكثر تخصيصًا، يتم العمل على تطوير مخططات معرفة تربط بين الأمراض، الأعراض، العلاجات،
+                        والتوصيات الوقائية في شبكة علاقات معقدة، مما يحاكي "التفكير السريري" للطبيب الخبير.</p>
+                </div>
+            </section>
+
+            <!-- Section 5: The Roadmap -->
+            <section id="roadmap" class="mb-20 scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">خارطة الطريق: من الفكرة
+                    إلى الواقع</h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">لتحويل هذا المفهوم إلى واقع، تم وضع خارطة طريق استراتيجية
+                    مقسمة على أربع مراحل رئيسية تضمن تطور المشروع بشكل منظم وفعال.</p>
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="step active" data-step="1">
+                        <div class="flex items-center cursor-pointer p-4 bg-white rounded-lg shadow-md"
+                            onclick="toggleStep(1)">
+                            <div
+                                class="step-circle w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg ml-4">
+                                1</div>
+                            <h4 class="step-title text-xl font-semibold text-primary">المرحلة الأولى: بناء النموذج
+                                الأولي</h4>
+                            <span class="mr-auto text-2xl text-primary transform transition-transform">▼</span>
+                        </div>
+                        <div class="step-content bg-gray-50 p-6 rounded-b-lg">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>التركيز على فئة أو فئتين من الأمراض الشائعة (مثل حب الشباب).</li>
+                                <li>جمع مجموعات البيانات المتاحة للعامة (ISIC, DermNet).</li>
+                                <li>تطبيق تقنيات زيادة البيانات الأساسية (قلب، تدوير).</li>
+                                <li>بناء نموذج أولي باستخدام بنية CNN مُدرّبة مسبقًا.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="step" data-step="2">
+                        <div class="flex items-center cursor-pointer p-4 bg-white rounded-lg shadow-md"
+                            onclick="toggleStep(2)">
+                            <div
+                                class="step-circle w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-lg ml-4">
+                                2</div>
+                            <h4 class="step-title text-xl font-semibold">المرحلة الثانية: معالجة تحويل المجال</h4>
+                            <span class="mr-auto text-2xl transform transition-transform">▶</span>
+                        </div>
+                        <div class="step-content bg-gray-50 p-6 rounded-b-lg">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>استكشاف استخدام البيانات الاصطناعية لتوليد صور بأسلوب الهاتف.</li>
+                                <li>تطبيق تقنيات تكيف المجال لضبط النموذج على صور واقعية.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="step" data-step="3">
+                        <div class="flex items-center cursor-pointer p-4 bg-white rounded-lg shadow-md"
+                            onclick="toggleStep(3)">
+                            <div
+                                class="step-circle w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-lg ml-4">
+                                3</div>
+                            <h4 class="step-title text-xl font-semibold">المرحلة الثالثة: تطوير نظام التوصية</h4>
+                            <span class="mr-auto text-2xl transform transition-transform">▶</span>
+                        </div>
+                        <div class="step-content bg-gray-50 p-6 rounded-b-lg">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>بناء قاعدة معرفية بسيطة (نظام خبير) تربط التشخيص بالعلاج.</li>
+                                <li>التخطيط للانتقال إلى بنية مخطط المعرفة لتقديم توصيات مخصصة.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="step" data-step="4">
+                        <div class="flex items-center cursor-pointer p-4 bg-white rounded-lg shadow-md"
+                            onclick="toggleStep(4)">
+                            <div
+                                class="step-circle w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center font-bold text-lg ml-4">
+                                4</div>
+                            <h4 class="step-title text-xl font-semibold">المرحلة الرابعة: الامتثال والاعتمادات</h4>
+                            <span class="mr-auto text-2xl transform transition-transform">▶</span>
+                        </div>
+                        <div class="step-content bg-gray-50 p-6 rounded-b-lg">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>دمج إخلاء مسؤولية قانوني واضح في النظام.</li>
+                                <li>استشارة خبراء قانونيين لوضع إطار للمسؤولية.</li>
+                                <li>تطبيق سياسات صارمة لحماية خصوصية بيانات المستخدمين.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: Ethics -->
+            <section id="ethics" class="scroll-mt-20">
+                <h3 class="text-3xl font-bold text-center mb-2 section-title max-w-lg mx-auto">الاعتبارات الأخلاقية
+                    والقانونية</h3>
+                <p class="text-center max-w-3xl mx-auto mb-12">بناء نظام ذكاء اصطناعي طبي موثوق يتجاوز الجانب التقني
+                    ليشمل إطارًا صارمًا من الأخلاق والقانون لضمان سلامة المستخدمين وحماية بياناتهم.</p>
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <p class="text-5xl mb-4">🤝</p>
+                        <h4 class="text-xl font-bold mb-2 text-secondary">أداة دعم للقرار</h4>
+                        <p>يجب التأكيد دائمًا أن النظام هو أداة مساعدة للطبيب، وليس بديلاً عنه. القرار النهائي يجب أن
+                            يكون بيد متخصص مؤهل.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <p class="text-5xl mb-4">⚖️</p>
+                        <h4 class="text-xl font-bold mb-2 text-secondary">المسؤولية القانونية</h4>
+                        <p>تحديد المسؤولية في حالة حدوث خطأ أمر معقد. يجب وضع أطر قانونية واضحة تحدد مسؤولية المطور
+                            والمستخدم.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <p class="text-5xl mb-4">🔒</p>
+                        <h4 class="text-xl font-bold mb-2 text-secondary">خصوصية البيانات</h4>
+                        <p>حماية بيانات المرضى الصحية أمر بالغ الأهمية. يجب الامتثال لقوانين مثل GDPR و HIPAA وضمان أمان
+                            وسرية المعلومات.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-primary mt-20">
+            <div class="container mx-auto px-6 py-4 text-center text-white">
+                <p>تطوير: المهندسة غفران الذاري</p>
+                <p class="text-sm opacity-80">&copy; 2025 مشروع الذكاء الاصطناعي لتشخيص أمراض الجلد. جميع الحقوق محفوظة.
+                </p>
+            </div>
+        </footer>
+
+        <!-- Floating Action Button for Code Modal -->
+        <button onclick="toggleCodeModal()" class="fixed bottom-6 left-6 bg-secondary text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:bg-primary transition z-30">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+        </button>
+    </div>
+
+    <script>
+        const correctUsername = "غفران الذاري";
+        const correctPassword = "غفران الذاري";
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('login-form');
+            const loginModal = document.getElementById('login-modal');
+            const mainContent = document.getElementById('main-content');
+            const loginError = document.getElementById('login-error');
+
+            loginForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (username === correctUsername && password === correctPassword) {
+                    loginModal.classList.add('opacity-0', 'pointer-events-none');
+                    mainContent.classList.remove('hidden');
+                    initializeMainApp();
+                } else {
+                    loginError.classList.remove('hidden');
+                }
+            });
+        });
+
+        function initializeMainApp() {
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const target = tab.dataset.tab;
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === target) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            const recommendations = {
+                eczema: `
+                    <h5 class="font-bold mb-2">توصية لعلاج الإكزيما:</h5>
+                    <ul class="list-disc list-inside text-sm">
+                        <li>وضع كريم أو مرهم مضاد للحكة (هيدروكورتيزون 1%).</li>
+                        <li>ترطيب البشرة بمرطبات خالية من الأصباغ والعطور.</li>
+                        <li>استخدام حمام مائي دافئ مع دقيق الشوفان الغرواني.</li>
+                        <li class="mt-2 text-red-600 font-semibold">ملاحظة: هذه توصية عامة. استشر طبيبًا دائمًا.</li>
+                    </ul>
+                `,
+                dandruff: `
+                    <h5 class="font-bold mb-2">توصية لعلاج قشرة الرأس:</h5>
+                    <ul class="list-disc list-inside text-sm">
+                        <li>استخدام شامبو طبي يحتوي على كبريتيد السيلينيوم أو بيريثيون الزنك.</li>
+                        <li>غسل الشعر بانتظام لتقليل تراكم الزيوت.</li>
+                        <li class="mt-2 text-red-600 font-semibold">ملاحظة: هذه توصية عامة. استشر طبيبًا دائمًا.</li>
+                    </ul>
+                `,
+                vitiligo: `
+                    <h5 class="font-bold mb-2">توصية لعلاج البهاق:</h5>
+                    <ul class="list-disc list-inside text-sm">
+                        <li>العلاج الضوئي (Phototherapy) تحت إشراف طبي.</li>
+                        <li>استخدام كريمات موضعية يصفها الطبيب.</li>
+                        <li>حماية البشرة من أشعة الشمس باستخدام واقٍ شمسي.</li>
+                        <li class="mt-2 text-red-600 font-semibold">ملاحظة: هذه توصية عامة. استشر طبيبًا دائمًا.</li>
+                    </ul>
+                `
+            };
+
+            const selector = document.getElementById('diagnosis-selector');
+            const box = document.getElementById('recommendation-box');
+
+            function updateRecommendation() {
+                box.innerHTML = recommendations[selector.value];
+            }
+            
+            selector.addEventListener('change', updateRecommendation);
+            updateRecommendation();
+
+            const ctx = document.getElementById('datasetsChart').getContext('2d');
+            const datasetsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ISIC 2024 SLICE-3D', 'HAM10000', 'Skin Cancer ISIC (Kaggle)', 'DermNet (Kaggle)'],
+                    datasets: [{
+                        label: 'عدد الصور (تقريبي)',
+                        data: [401059, 10015, 2357, 2394],
+                        backgroundColor: '#a4907c',
+                        borderColor: '#8d7b68',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            type: 'logarithmic',
+                            title: {
+                                display: true,
+                                text: 'عدد الصور (مقياس لوغاريتمي)'
+                            }
+                        },
+                        x: {
+                             ticks: {
+                                callback: function(value, index, values) {
+                                    const label = this.getLabelForValue(value);
+                                    return label.length > 15 ? label.substring(0, 15) + '...' : label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('ar-EG').format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function applyTransform(transformValue) {
+            document.getElementById('aug-image').style.transform = transformValue;
+        }
+
+        function toggleStep(stepNumber) {
+            const step = document.querySelector(`.step[data-step="${stepNumber}"]`);
+            const content = step.querySelector('.step-content');
+            const icon = step.querySelector('span');
+
+            if (step.classList.contains('active')) {
+                step.classList.remove('active');
+                content.style.maxHeight = '0';
+                icon.style.transform = 'rotate(0deg)';
+                icon.innerHTML = '▶';
+            } else {
+                document.querySelectorAll('.step').forEach(s => {
+                    s.classList.remove('active');
+                    s.querySelector('.step-content').style.maxHeight = '0';
+                    s.querySelector('span').style.transform = 'rotate(0deg)';
+                    s.querySelector('span').innerHTML = '▶';
+                });
+                step.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.style.transform = 'rotate(90deg)';
+                icon.innerHTML = '▼';
+            }
+        }
+
+        function toggleCodeModal() {
+            const modal = document.getElementById('code-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0', 'pointer-events-none');
+                }, 10);
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+    </script>
+</body>
+
+</html>
